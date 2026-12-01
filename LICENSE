@@ -1,0 +1,24 @@
+BSD 3-Clause License with Academic Citation Requirement
+
+Copyright (c) 2026, Raka Surya Kusuma
+All rights reserved.
+
+1. Redistribution and use in source and binary forms, with or without modification,
+   are permitted provided that the above copyright notice, this list of conditions,
+   and the disclaimer below are retained.
+2. Redistributions in binary form must reproduce the above copyright notice and
+   these conditions in the accompanying documentation or materials.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+Academic Citation Requirement:
+Any academic publication, thesis, or technical report using this software or
+workflows derived from it must include a citation to the original repository
+(see README.md for BibTeX details).
+
+Disclaimer:
+This software is provided "as is", without warranty of any kind, express or
+implied, including fitness for a particular purpose or merchantability. In no
+event shall the copyright holder or contributors be liable for any damages
+arising from the use of this software.

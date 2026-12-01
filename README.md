@@ -10,30 +10,57 @@ An end-to-end deep learning training, evaluation, and thickness quantification p
 
 ## Table of Contents
 
-1. [Overview](#1-overview)
-2. [Target Classes & Calibration](#2-target-classes--calibration)
-3. [Key Features](#3-key-features)
-4. [Expected Dataset Structure](#4-expected-dataset-structure)
-5. [Quick Start (Google Colab / Local)](#5-quick-start-google-colab--local)
-6. [Evaluation Metrics & Outputs](#6-evaluation-metrics--outputs)
-7. [Citation & Academic Use](#7-citation--academic-use)
-8. [License](#8-license)
+1. [Pipeline Flowchart](#1-pipeline-flowchart)
+2. [Detection & Evaluation Results](#2-detection--evaluation-results)
+3. [Target Classes & Calibration](#3-target-classes--calibration)
+4. [Key Features](#4-key-features)
+5. [Expected Dataset Structure](#5-expected-dataset-structure)
+6. [Quick Start (Google Colab / Local)](#6-quick-start-google-colab--local)
+7. [Evaluation Metrics & Outputs](#7-evaluation-metrics--outputs)
+8. [Citation & Academic Use](#8-citation--academic-use)
+9. [License](#9-license)
 
 ---
 
-## 1. Overview
+## 1. Pipeline Flowchart
 
-This repository provides [`OCT_Skin_Layer_Segmentation_Benchmark.ipynb`](OCT_Skin_Layer_Segmentation_Benchmark.ipynb), a clean, self-contained notebook for training and comparing semantic segmentation architectures on OCT skin cross-sections:
-
-- **U-Net** (`ResNet-34` encoder)
-- **U-Net++** (`ResNet-34` nested dense skip encoder)
-- **SegFormer** (`MiT-B1` hierarchical vision transformer encoder)
-
-Each model is trained in its own independent notebook cell with per-epoch logging, automatic best-checkpoint saving, and optional Google Drive synchronization.
+```mermaid
+flowchart TD
+    A["OCT Dataset (512x512 B-Scans & Masks {0,1,2,3})"] --> B["Subject-Wise Split (80% Train / 20% Val)"]
+    B --> C["Subject-Balanced Sampler + Wide Vertical Shift (±22%)"]
+    C --> D["Safe 2px -> 3px Mask Dilation"]
+    D --> E1["Model 1: U-Net (ResNet-34)"]
+    D --> E2["Model 2: U-Net++ (ResNet-34)"]
+    D --> E3["Model 3: SegFormer (MiT-B1)"]
+    E1 --> F["Partial-Label Hybrid Loss (CE + Dice)"]
+    E2 --> F
+    E3 --> F
+    F --> G["Sub-Pixel Curve Extraction + Savitzky-Golay Smoothing"]
+    G --> H["SC & ED Thickness Quantification (5.0 um/px)"]
+    H --> I["Evaluation Graphs, Confusion Matrices & CSV Export"]
+```
 
 ---
 
-## 2. Target Classes & Calibration
+## 2. Detection & Evaluation Results
+
+### Visual Boundary Detection Comparison
+
+![Visual Boundary Comparison](05_Visual_Comparison_Kornel%20hand%20R_10.png)
+
+### Training Curves & Quantitative Metrics
+
+| Learning Curves | Accuracy, F1, Precision, Recall & IoU |
+| :---: | :---: |
+| ![Training Learning Curves](01_Training_Learning_Curves.png) | ![Evaluation Metrics](02_Accuracy_F1_Precision_Recall_IoU.png) |
+
+| Per-Class F1-Score Breakdown | Normalized Confusion Matrices |
+| :---: | :---: |
+| ![Per-Class F1 Breakdown](03_PerClass_F1_Score_Breakdown.png) | ![Confusion Matrices](04_Confusion_Matrices.png) |
+
+---
+
+## 3. Target Classes & Calibration
 
 | Class ID | Boundary Name | Overlay Color | Description |
 | :---: | :--- | :---: | :--- |
@@ -50,7 +77,7 @@ Each model is trained in its own independent notebook cell with per-epoch loggin
 
 ---
 
-## 3. Key Features
+## 4. Key Features
 
 - **Partial-Label Aware Hybrid Loss (`BoundaryHybridLoss`):** Combines class-weighted Cross-Entropy and Multiclass Dice Loss. Images without a visible `End ED` boundary (`{1, 2}` only) automatically mask out Class 3 loss so they train `Top SC` and `Bot SC` cleanly without inducing false-positive `End ED` predictions.
 - **Subject-Wise Train/Validation Split & Balanced Sampling:** Groups samples by subject (`80/20` split) to prevent data leakage across adjacent slices and applies a `WeightedRandomSampler` so every subject contributes equally per epoch.
@@ -60,7 +87,7 @@ Each model is trained in its own independent notebook cell with per-epoch loggin
 
 ---
 
-## 4. Expected Dataset Structure
+## 5. Expected Dataset Structure
 
 Place your dataset inside `./data` (or provide a `.zip` archive via `CONFIG['dataset_zip']`):
 
@@ -78,7 +105,7 @@ data/
 
 ---
 
-## 5. Quick Start (Google Colab / Local)
+## 6. Quick Start (Google Colab / Local)
 
 1. Open [`OCT_Skin_Layer_Segmentation_Benchmark.ipynb`](OCT_Skin_Layer_Segmentation_Benchmark.ipynb) in Google Colab (select **Runtime → T4 GPU**) or JupyterLab.
 2. Adjust paths or hyperparameters in **`STEP 2` (`CONFIG`)**:
@@ -91,7 +118,7 @@ data/
 
 ---
 
-## 6. Evaluation Metrics & Outputs
+## 7. Evaluation Metrics & Outputs
 
 All outputs are saved under `./results/`:
 
@@ -103,7 +130,7 @@ All outputs are saved under `./results/`:
 
 ---
 
-## 7. Citation & Academic Use
+## 8. Citation & Academic Use
 
 If you use this codebase or workflow in your research, thesis, or publication, please cite:
 
@@ -112,12 +139,12 @@ If you use this codebase or workflow in your research, thesis, or publication, p
   author       = {Kusuma, Raka Surya},
   title        = {{OCT Skin Layer Segmentation and Thickness Measurement Benchmark}},
   year         = {2026},
-  url          = {https://github.com/rakasuryakusuma}
+  url          = {https://github.com/rakasuryakusuma/oct_skin_thickness}
 }
 ```
 
 ---
 
-## 8. License
+## 9. License
 
 This project is licensed under the **BSD 3-Clause License with an Academic Citation Requirement** - see the [`LICENSE`](LICENSE) file for details.
